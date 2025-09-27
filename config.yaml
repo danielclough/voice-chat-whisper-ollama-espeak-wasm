@@ -1,0 +1,38 @@
+# Default configuration for chatter application
+server:
+  host: "127.0.0.1"
+  port: 3000
+  cors_enabled: true
+  message_max_length: 10000
+
+chat:
+  default_model: "gemma3:12b"
+  api_endpoint: "http://localhost:11434"
+  timeout_seconds: 30
+
+transcription:
+  model_repo: "openai/whisper-tiny"
+  device: "auto"  # auto, cpu, cuda
+  language: "auto"  # auto or specific language code
+  beam_size: 5
+  temperature: 0.0
+  quantized: true
+
+audio:
+  max_file_size_mb: 100
+  supported_formats: ["wav", "mp3", "m4a", "flac"]
+  output_format: "wav"
+  sample_rate: 16000
+  channels: 1
+  pitch: "60"
+  amplitude: "100"
+
+storage:
+  temp_dir: "/tmp"
+  audio_cache_dir: "./cache/audio"
+  cleanup_interval_minutes: 60
+
+logging:
+  level: "info"  # trace, debug, info, warn, error
+  format: "pretty"  # pretty, json
+  chrome_tracing: false

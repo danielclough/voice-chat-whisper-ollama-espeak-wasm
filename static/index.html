@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            color: white;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 300;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -5px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            scroll-behavior: smooth;
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 3px;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 3px;
+        }
+
+        .message {
+            margin-bottom: 1.5rem;
+            padding: 1rem 1.25rem;
+            border-radius: 20px;
+            max-width: 75%;
+            word-wrap: break-word;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #007AFF, #0056CC);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 6px;
+        }
+
+        .assistant-message {
+            background: rgba(0, 0, 0, 0.05);
+            color: #333;
+            border-bottom-left-radius: 6px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .message-content {
+            line-height: 1.5;
+        }
+
+        .input-area {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 0.875rem 1.25rem;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-radius: 25px;
+            outline: none;
+            font-size: 16px;
+            background: white;
+            transition: all 0.2s ease;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            line-height: 1.4;
+        }
+
+        .text-input:focus {
+            border-color: #007AFF;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+
+        .model-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            background: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .model-select:focus {
+            border-color: #007AFF;
+        }
+
+        .btn {
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #007AFF, #0056CC);
+            color: white;
+            min-width: 80px;
+        }
+
+        .btn-record {
+            background: linear-gradient(135deg, #FF3B30, #D12B20);
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-record.recording {
+            background: linear-gradient(135deg, #FF9500, #E8890C);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 149, 0, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 149, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 149, 0, 0); }
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .audio-player {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .audio-player audio {
+            width: 100%;
+            height: 40px;
+            border-radius: 20px;
+        }
+
+        .loading {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: rgba(255, 59, 48, 0.1);
+            border: 1px solid rgba(255, 59, 48, 0.3);
+            color: #D12B20;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            font-size: 14px;
+        }
+
+        .status-indicator {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.5rem 1rem;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .status-indicator.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.25rem;
+            }
+
+            .messages {
+                padding: 1rem;
+            }
+
+            .message {
+                max-width: 85%;
+                padding: 0.875rem 1rem;
+            }
+
+            .input-area {
+                padding: 1rem;
+                gap: 0.75rem;
+            }
+
+            .btn-record {
+                width: 50px;
+                height: 50px;
+                font-size: 18px;
+            }
+
+            .text-input {
+                font-size: 16px;
+            }
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: rgba(0, 0, 0, 0.5);
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .empty-state h2 {
+            font-size: 1.5rem;
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .mic-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .mic-toggle {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .mic-toggle-input {
+            display: none;
+        }
+
+        .mic-toggle-label {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .mic-toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .mic-toggle-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 10px;
+            opacity: 0.6;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .mic-toggle-input:checked + .mic-toggle-label {
+            background: linear-gradient(135deg, #34C759, #28A745);
+            border-color: #34C759;
+        }
+
+        .mic-toggle-input:checked + .mic-toggle-label .mic-toggle-slider {
+            transform: translateX(26px);
+        }
+
+        .mic-toggle-input:checked + .mic-toggle-label .mic-toggle-icon {
+            opacity: 1;
+            color: white;
+        }
+
+        .mic-toggle-label:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .mic-toggle-text {
+            font-size: 12px;
+            color: rgba(0, 0, 0, 0.6);
+            font-weight: 500;
+        }
+
+        .mic-toggle-input:checked ~ .mic-toggle-text {
+            color: #34C759;
+        }
+
+        .mic-toggle.error .mic-toggle-label {
+            background: linear-gradient(135deg, #FF3B30, #D12B20);
+            border-color: #FF3B30;
+        }
+
+        .mic-toggle.error .mic-toggle-text {
+            color: #FF3B30;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🗣️ Voice Chatter</h1>
+    </div>
+
+    <div class="chat-container">
+        <div class="messages" id="messages">
+            <div class="empty-state">
+                <div class="empty-state-icon">💬</div>
+                <h2>Welcome to Voice Chatter</h2>
+                <p>Start a conversation by typing a message or holding the microphone button to record your voice.</p>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <div class="input-group">
+                <select class="model-select" id="modelSelect">
+                    <option value="gemma3:12b">Gemma3 12b</option>
+                    <option value="llama3.2">Llama 3.2</option>
+                    <option value="llama3.1">Llama 3.1</option>
+                    <option value="llama3">Llama 3</option>
+                    <option value="codellama">Code Llama</option>
+                    <option value="mistral">Mistral</option>
+                    <option value="phi3">Phi 3</option>
+                </select>
+                <textarea
+                    class="text-input"
+                    id="messageInput"
+                    placeholder="Type your message here..."
+                    rows="1"
+                    autocomplete="off"
+                ></textarea>
+            </div>
+            <button class="btn btn-primary" id="sendBtn">
+                <span class="btn-text">Send</span>
+                <div class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <span>Sending</span>
+                </div>
+            </button>
+            <div class="mic-controls">
+                <div class="mic-toggle">
+                    <input type="checkbox" id="micToggle" class="mic-toggle-input">
+                    <label for="micToggle" class="mic-toggle-label">
+                        <span class="mic-toggle-slider"></span>
+                        <span class="mic-toggle-icon">🎤</span>
+                    </label>
+                    <span class="mic-toggle-text">Mic</span>
+                </div>
+                <button class="btn btn-record" id="recordBtn" title="Hold to record">
+                    🎤
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-indicator" id="statusIndicator"></div>
+
+    <script type="module">
+        import init, { init_voice_chat } from './pkg/chatter_frontend.js';
+
+        async function run() {
+            try {
+                // Initialize the WASM module
+                await init();
+
+                // Initialize the voice chatter application
+                init_voice_chat();
+                console.log('WASM VoiceChatter initialized successfully');
+            } catch (error) {
+                console.error('Failed to initialize WASM VoiceChatter:', error);
+                document.body.innerHTML = `
+                    <div style="padding: 2rem; text-align: center; color: #ff3b30;">
+                        <h1>❌ Application Error</h1>
+                        <p>Failed to initialize the voice chatter application.</p>
+                        <p>Please refresh the page or check the console for details.</p>
+                        <p style="font-family: monospace; font-size: 0.8em; margin-top: 1rem;">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        run();
+    </script>
+</body>
+</html>

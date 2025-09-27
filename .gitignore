@@ -1,0 +1,13 @@
+.*
+!.gitignore
+!.github
+
+*.md
+!README*.md
+
+*.wav
+*.webm
+
+target/
+pkg/
+node_modules/

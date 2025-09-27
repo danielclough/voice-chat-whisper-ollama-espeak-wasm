@@ -1,0 +1,50 @@
+[workspace]
+members = [".", "frontend"]
+resolver = "2"
+
+[package]
+name = "chatter"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Web server
+axum = { version = "0.7", features = ["multipart"] }
+tokio = { version = "1.0", features = ["full"] }
+tower = "0.4"
+tower-http = { version = "0.5", features = ["cors", "fs"] }
+reqwest = { version = "0.11", features = ["json"] }
+tempfile = "3.0"
+uuid = { version = "1.0", features = ["v4"] }
+
+# Audio processing
+hound = "3.0"
+
+# Error handling
+thiserror = "2.0.16"
+anyhow = "1.0"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt"] }
+
+# ML and Whisper - using git versions for latest features
+candle = { git = "https://github.com/huggingface/candle.git", package = "candle-core", version = "0.9.1", features = ["cuda"] }
+candle-nn = { git = "https://github.com/huggingface/candle.git", version = "0.9.1", features = ["cuda"] }
+candle-transformers = { git = "https://github.com/huggingface/candle.git", version = "0.9.1", features = ["cuda"] }
+candle-examples = { git = "https://github.com/huggingface/candle.git", version = "0.9.1", features = ["cuda", "symphonia"] }
+
+# Tokenization and model hub
+tokenizers = { version = "0.21", default-features = false, features = ["fancy-regex"] }
+hf-hub = "0.4"
+
+# Audio processing for Whisper
+symphonia = { version = "0.5", features = ["wav", "pcm"] }
+rand = "0.9.2"
+tracing-chrome = "0.7.2"
+byteorder = "1.5.0"
