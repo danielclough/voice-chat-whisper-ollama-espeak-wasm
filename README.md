@@ -4,13 +4,15 @@ A real-time voice chat application that combines speech-to-text transcription, l
 
 ## ✨ Features
 
+- **🔒 Privacy-First** - Local transcription, and text generation, no cloud dependencies
 - **🎤 Voice Recording** - Browser-based audio recording with WebRTC
 - **📝 Speech-to-Text** - Local Whisper model transcription using Candle ML
 - **🤖 AI Conversations** - Integration with Ollama for various LLM models
 - **🔊 Text-to-Speech** - eSpeak synthesis with audio playback
 - **🌐 Web Interface** - Modern responsive UI with real-time interactions
 - **⚡ High Performance** - Rust backend with WebAssembly frontend
-- **🔒 Privacy-First** - Local transcription, no cloud dependencies for speech processing
+
+![alt text](screenshot.png)
 
 ## 🛠️ Prerequisites
 
@@ -55,7 +57,7 @@ ollama pull gemma3:12b
 
 ### 2. Clone and Build
 ```bash
-git clone <repository-url>
+git clone https://github.com/danielclough/voice-chat-whisper-ollama-espeak-wasm
 cd chatter
 
 # Build frontend WebAssembly module
